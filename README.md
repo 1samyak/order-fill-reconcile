@@ -1,36 +1,34 @@
-# order-fill-reconcile
+# Order Fill Reconcile
 
-Compare order quantities and reported order states against aggregate partial fills.
+An order can be cancelled after a legitimate partial execution. It can also be marked filled while an execution is missing from the export. This audit compares order quantities and statuses with the individual fills and keeps questionable records out of calculated fill totals.
 
-## Quick start
+## Run it against the included snapshot
 
-Python 3.10+; no third-party dependencies.
-
-```bash
+```sh
 python tool.py example.json
+```
+
+| Order | Reported state | Filled | Remaining | VWAP |
+| --- | --- | ---: | ---: | ---: |
+| O1 | FILLED | 10 | 0 | 101.2 |
+| O2 | CANCELLED | 3 | 2 | 104 |
+
+The result has `clean: true` in this fixture: the cancelled partial order is not an error. In other data, read `orphan_fills`, `rejected_fills` and each order's `issues` before accepting the reconciliation. A duplicate fill ID retains its first occurrence, quarantines subsequent occurrences, and prevents a clean result. Symbol/side mismatches are quarantined as well.
+
+## Prepare the records
+
+Orders specify unique ID, symbol, side, positive quantity and a state (`OPEN`, `PARTIAL`, `FILLED`, `CANCELLED` or `REJECTED`). Each fill supplies its own ID, order ID, symbol, side, positive quantity and price. VWAP is fill notional divided by filled quantity. Overfills, orphan fills and status/quantity inconsistencies are findings.
+
+Use complete snapshots and incremental fills, not repeated cumulative quantities. The script is not an order lifecycle state machine: corrections, busts, replacements and venue-specific amendments need handling before export.
+
+`analyze(payload)` returns the same result as the command. JSON decimal amounts are strings. The CLI exits 0 after producing a report even if `clean` is false; check that field in CI. Invalid data exits 2. Synthetic examples, no broker connection.
+
+## Development
+
+Python 3.10+, standard library.
+
+```sh
 python -m unittest discover -v
 ```
 
-This repository includes a complete synthetic input fixture, so neither a broker
-account nor market data access is needed. Decimal results are JSON strings to
-retain their precision; counts and flags are ordinary JSON numbers/booleans.
-The command exits 2 on malformed input. Import `analyze(payload)` to use it in
-your own scripts.
-
-## Input and interpretation
-
-Provide complete order and fill snapshots with stable unique IDs. Orders specify symbol, side, quantity, reported status OPEN/PARTIAL/FILLED/CANCELLED/REJECTED. Fills specify id, order_id, symbol, side, positive quantity and price.
-
-The first occurrence of a duplicate fill ID wins and later rows are quarantined; mismatched identity is quarantined. Orphans, overfills and inconsistent status are flagged. A cancellation with partial fills is legitimate. VWAP = fill notionals / filled quantity. This is a static quantity audit, not an event-state machine; it does not handle venue corrections, replace chains, busts, or cumulative-vs-incremental fill semantics. Convert your venue feed to incremental fills before use. Findings are returned as JSON; `clean` is false when reconciliation issues exist.
-
-## Example output highlights
-
-Order O1 filled 10, VWAP 101.2; O2 cancelled with 3 filled and 2 remaining.
-
-All data is synthetic. This is an engineering/diagnostic utility rather than
-a trading recommendation, execution system, or a promise of results. Check
-your source data, timestamps, units, and fee assumptions before relying on it.
-
-## License
-
-MIT.
+[MIT license](LICENSE).
