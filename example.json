@@ -1,0 +1,44 @@
+{
+  "orders": [
+    {
+      "id": "O1",
+      "symbol": "DEMO",
+      "side": "BUY",
+      "quantity": "10",
+      "status": "FILLED"
+    },
+    {
+      "id": "O2",
+      "symbol": "DEMO",
+      "side": "SELL",
+      "quantity": "5",
+      "status": "CANCELLED"
+    }
+  ],
+  "fills": [
+    {
+      "id": "F1",
+      "order_id": "O1",
+      "symbol": "DEMO",
+      "side": "BUY",
+      "quantity": 4,
+      "price": 100
+    },
+    {
+      "id": "F2",
+      "order_id": "O1",
+      "symbol": "DEMO",
+      "side": "BUY",
+      "quantity": 6,
+      "price": 102
+    },
+    {
+      "id": "F3",
+      "order_id": "O2",
+      "symbol": "DEMO",
+      "side": "SELL",
+      "quantity": 3,
+      "price": 104
+    }
+  ]
+}
